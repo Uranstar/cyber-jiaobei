@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5efe4">
+  <meta name="description" content="合十祈愿，张开手掌隔空掷筊。一个可以分享结果的网页民俗小游戏。">
+  <title>赛博掷筊 · 云上问杯</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="云上问杯首页"><span class="seal" aria-hidden="true">筊</span><span>云上问杯</span></a>
+      <button class="link-button" id="help" type="button">掷筊指南</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <div class="eyebrow"><i></i> 云上问杯 <i></i></div>
+      <h1 id="title">赛博<span>掷筊</span></h1>
+      <p>心中有问，就掷一筊。</p>
+    </section>
+
+    <div class="game">
+      <section class="stage" id="stage" aria-label="掷筊桌面">
+        <div class="stage-rule" aria-hidden="true"></div>
+        <div class="stage-top"><span>问杯台</span><span id="stage-state"><i></i> 待掷</span></div>
+        <div class="stage-art" aria-hidden="true"><div class="orbit"></div><div class="orbit orbit-inner"></div><div class="cross"></div></div>
+        <video id="camera" autoplay muted playsinline hidden aria-label="镜像摄像头预览"></video>
+        <canvas id="cups" aria-hidden="true"></canvas>
+        <div class="stage-bottom"><span class="stage-flourish" aria-hidden="true">✦</span><p id="stage-caption">一念之间，两杯落定</p><span class="stage-flourish" aria-hidden="true">✦</span></div>
+      </section>
+
+      <section class="controls" aria-label="祈愿与投掷">
+        <div class="control-top">
+          <label class="section-title" for="question">你想问什么？</label>
+          <div class="topics" aria-label="问题灵感">
+            <button type="button" data-question="这段时间适合开启新的工作计划吗？">事业</button>
+            <button type="button" data-question="我适合主动说出自己的心意吗？">感情</button>
+            <button type="button" data-question="最近适合推进我的存钱计划吗？">财运</button>
+          </div>
+          <input id="question" maxlength="48" autocomplete="off" placeholder="输入你的问题，也可以默念">
+        </div>
+
+        <div class="mode-area">
+          <div class="section-title mode-title">选择投掷方式</div>
+          <div class="modes" role="group" aria-label="投掷方式">
+            <button type="button" id="click-mode" aria-pressed="true">点击投掷</button>
+            <button type="button" id="hand-mode" aria-pressed="false">隔空手势</button>
+          </div>
+          <p class="mode-hint" id="hint" aria-live="polite">想好问题，轻点下方按钮。</p>
+          <button class="primary" type="button" id="cast"><span aria-hidden="true">✦</span> <span id="cast-label">掷一筊</span></button>
+          <p class="privacy" id="privacy" hidden>摄像头画面仅在设备上处理。</p>
+        </div>
+      </section>
+    </div>
+
+    <section id="result" class="result" aria-labelledby="result-title" hidden>
+      <div class="result-mark" aria-hidden="true">筊</div>
+      <div class="result-copy">
+        <p class="result-question" id="result-question" hidden></p>
+        <h2 id="result-title" tabindex="-1"></h2>
+        <p id="result-description"></p>
+        <p class="streak" id="streak" hidden></p>
+      </div>
+      <div class="result-actions">
+        <button type="button" class="primary" id="share">分享结果</button>
+        <button type="button" class="outline" id="download">保存海报</button>
+        <button type="button" class="outline" id="copy-link">复制链接</button>
+      </div>
+    </section>
+    <p id="announcement" class="sr-only" role="status"></p>
+    <footer>民俗文化互动 · 结果仅供娱乐</footer>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-content">
+      <form method="dialog"><button class="close" type="submit" aria-label="关闭指南">×</button></form>
+      <h2 id="guide-title">掷筊指南</h2>
+      <p>心里想一个可以用「是」或「否」回答的问题。点击掷筊，或开启隔空手势，对着镜头合十片刻，再分开双手、张开手掌。</p>
+      <dl>
+        <dt>圣筊</dt><dd>一平一弧，民俗里常解作同意。</dd>
+        <dt>笑筊</dt><dd>两面皆平，民俗里常解作问得不够明白。</dd>
+        <dt>阴筊</dt><dd>两面皆弧，民俗里常解作未获允准。</dd>
+      </dl>
+      <p>不同地方的解读和仪式习惯各有不同。</p>
+    </div>
+  </dialog>
+</body>
+</html>
