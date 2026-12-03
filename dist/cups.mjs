@@ -1,3 +1,5 @@
+import { makeFlight } from './flight.mjs';
+
 const TAU = 2 * Math.PI;
 const outline = Array.from({ length: 64 }, (_, i) => {
   const angle = i * TAU / 64;
@@ -83,7 +85,6 @@ const sparks = Array.from({ length: 32 }, (_, i) => ({
   radius: .21 + (i * 13 % 23) / 42,
   size: .65 + (i % 6) * .19
 }));
-const smooth = n => n * n * (3 - 2 * n);
 
 export function makeTable(canvas) {
   const ctx = canvas.getContext('2d');
@@ -93,11 +94,33 @@ export function makeTable(canvas) {
   let revealed = false;
   let frame = 0;
   let throwState;
+  let landingSpreads = [1, 1];
+  let ripples = [];
 
   function draw(now = performance.now()) {
     frame = 0;
+    const active = throwState;
+    const elapsed = active ? Math.max(0, (now - active.start) / 1000) : 0;
+    if (active) {
+      while (active.hits.length && active.hits[0].at <= elapsed) {
+        const hit = active.hits.shift();
+        if (elapsed - hit.at < .18) {
+          active.onImpact(hit.strength, hit.cup);
+          if (!motion.matches) ripples.push({ ...hit, time: active.start + hit.at * 1000 });
+        }
+      }
+      if (elapsed >= active.duration) {
+        revealed = true;
+        throwState = undefined;
+        active.done();
+      }
+    }
+
     const width = canvas.clientWidth, height = canvas.clientHeight;
-    if (!ctx || !width || !height) return;
+    if (!ctx || !width || !height) {
+      if (throwState) requestDraw();
+      return;
+    }
     const ratio = Math.min(devicePixelRatio || 1, 2);
     const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -119,39 +142,42 @@ export function makeTable(canvas) {
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    const progress = throwState ? Math.min(1, (now - throwState.start) / throwState.duration) : 0;
-    if (progress >= 1) {
-      revealed = true;
-      const { done } = throwState;
-      throwState = undefined;
-      done();
+    const floor = i => center + (i ? 1 : -1) * height * .056 + height * .09;
+    const horizontal = (i, spread) => width / 2 + (i ? 1 : -1) * radius * (1.07 + .35 * spread);
+    ripples = ripples.filter(ripple => now - ripple.time < 390);
+    if (!motion.matches) {
+      for (const ripple of ripples) {
+        const life = Math.max(0, (now - ripple.time) / 390);
+        const reach = radius * (.13 + life * .9);
+        ctx.strokeStyle = '#fbb579';
+        ctx.globalAlpha = (.49 * ripple.strength) * (1 - life) ** 2;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.ellipse(horizontal(ripple.cup, ripple.spread), floor(ripple.cup) + radius * .23, reach, reach * .29, 0, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     }
 
     faces.forEach((flat, i) => {
       const side = i ? 1 : -1;
-      const start = rest[i];
       const end = { turn: side * .31, tilt: .15, flip: flat ? 0 : Math.PI };
-      const flight = throwState && !motion.matches;
-      const t = progress;
-      const glide = smooth(t);
-      const hop = flight ? Math.sin(Math.PI * t) * height * .29 + Math.abs(Math.sin(t * Math.PI * 4)) * (1 - t) * height * .055 : 0;
-      const x = width / 2 + side * radius * (1.07 + (flight ? .28 * glide : revealed ? .28 : 0));
-      const y = center + side * height * .056 - hop + (flight || revealed ? height * .045 : Math.sin(time * 1.45 + i) * 3);
+      const flight = throwState && !throwState.reduced && !motion.matches ? throwState.flights[i].sample(elapsed) : undefined;
+      const settled = revealed || (throwState && motion.matches);
+      const lift = flight?.lift ?? (settled ? 0 : .09);
+      const x = horizontal(i, flight?.spread ?? (settled ? landingSpreads[i] : 0));
+      const y = floor(i) - lift * height + (flight || settled ? 0 : Math.sin(time * 1.45 + i) * 3);
       ctx.save();
-      ctx.translate(x, center + height * .17);
+      ctx.translate(x, floor(i) + radius * .23);
       ctx.scale(1, .23);
-      const localShadow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-      localShadow.addColorStop(0, '#12070585');
+      const shadowRadius = radius * (1 + .7 * lift);
+      const localShadow = ctx.createRadialGradient(0, 0, 0, 0, 0, shadowRadius);
+      localShadow.addColorStop(0, '#120705' + Math.round(139 - lift * 210).toString(16).padStart(2, '0'));
       localShadow.addColorStop(1, '#12070500');
       ctx.fillStyle = localShadow;
-      ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+      ctx.fillRect(-shadowRadius, -shadowRadius, shadowRadius * 2, shadowRadius * 2);
       ctx.restore();
-      const pose = flight ? {
-        turn: start.turn + (end.turn - start.turn) * glide + side * Math.sin(TAU * t) * .76,
-        tilt: start.tilt + (end.tilt - start.tilt) * glide + Math.sin(3 * Math.PI * t) * .48 * (1 - t),
-        flip: start.flip + (end.flip - start.flip) * glide + side * TAU * (i ? 3 : 2) * glide
-      } : revealed ? end : start;
-      paintCup(ctx, x, y, radius * (1 + hop / height * .24), pose);
+      paintCup(ctx, x, y, radius * (1 + lift * .19), flight?.pose ?? (settled ? end : rest[i]));
     });
     if (!motion.matches || throwState) requestDraw();
   }
@@ -168,11 +194,20 @@ export function makeTable(canvas) {
       praying = active;
       requestDraw();
     },
-    throw(nextFaces) {
+    throw(nextFaces, onImpact) {
       faces = nextFaces;
       revealed = false;
+      ripples = [];
+      const reduced = motion.matches;
+      const flights = faces.map((flat, cup) => makeFlight(rest[cup], flat, cup));
+      landingSpreads = flights.map(flight => flight.sample(flight.duration).spread);
+      const hits = flights.flatMap((flight, cup) => reduced
+        ? [{ ...flight.impacts[0], at: .07 + cup * .09, cup }]
+        : flight.impacts.map(hit => ({ ...hit, cup })));
+      hits.sort((a, b) => a.at - b.at);
+      const duration = reduced ? .26 : Math.max(...flights.map(flight => flight.duration));
       return new Promise(done => {
-        throwState = { start: performance.now(), duration: motion.matches ? 40 : 1590, done };
+        throwState = { start: performance.now(), duration, reduced, flights, hits, onImpact, done };
         requestDraw();
       });
     }

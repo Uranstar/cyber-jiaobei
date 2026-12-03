@@ -73,6 +73,15 @@ h1 span { color: var(--red); }
 .modes button[aria-pressed="true"] { background: #fffcf5; color: var(--red); border-color: #e7d4bf; box-shadow: 0 1px 4px #49251616; }
 .mode-hint, .privacy { color: var(--muted); font-size: .875rem; line-height: 1.45; }
 .mode-hint { display: flex; align-items: center; min-height: 38px; margin: 5px 0; }
+.feedback { display: flex; flex-wrap: wrap; gap: 6px; }
+.feedback:has(button:not([hidden])) { margin-top: 10px; }
+.feedback button {
+  border: 1px solid #ead9c6; border-radius: 6px; padding: 4px 10px;
+  min-height: 36px; background: transparent; color: var(--muted); font-size: .875rem;
+}
+.feedback button:hover { background: #f4e6d5; }
+.feedback button[aria-pressed="true"] { background: #f5e5d3; border-color: #dbab90; color: var(--dark-red); }
+.feedback button[aria-pressed="true"]::before { content: "✓"; margin-right: .35em; }
 .privacy { margin: 8px 0 0; }
 .primary, .outline { min-height: 46px; padding: 8px 17px; border-radius: 8px; border: 1px solid var(--red); font-weight: 690; }
 .primary { color: #fff4df; background: var(--red); }

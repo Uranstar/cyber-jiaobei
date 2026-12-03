@@ -2,6 +2,7 @@ import { trackHands } from './camera.mjs';
 import { makeTable } from './cups.mjs';
 import { PrayerGesture } from './gesture.mjs';
 import { makePoster } from './poster.mjs';
+import { makeSound } from './sound.mjs';
 
 const $ = selector => document.querySelector(selector);
 const question = $('#question');
@@ -20,6 +21,33 @@ const copyLink = $('#copy-link');
 const publicLink = new URL('./', location.href).href;
 const table = makeTable($('#cups'));
 const gesture = new PrayerGesture();
+const sound = makeSound();
+const hapticsButton = $('#haptics');
+let haptics = typeof navigator.vibrate === 'function';
+
+function bindToggle(button, supported, onToggle) {
+  button.hidden = !supported;
+  if (!supported) return;
+  button.addEventListener('click', () => {
+    const enabled = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(enabled));
+    onToggle(enabled);
+  });
+}
+
+bindToggle($('#music'), sound.supported, enabled => {
+  sound.music(enabled);
+  sound.unlock();
+});
+bindToggle($('#effects'), sound.supported, enabled => {
+  sound.effects(enabled);
+  sound.unlock();
+});
+bindToggle(hapticsButton, haptics, enabled => {
+  haptics = enabled;
+  if (!enabled) navigator.vibrate(0);
+});
+
 
 const results = [
   { title: '阴筊', description: '两面皆弧 · 民俗里常解作未获允准。' },
@@ -78,6 +106,7 @@ function useClick(message = '想好问题，轻点下方按钮。') {
 
 function useCamera() {
   if (mode === 'hand') return;
+  sound.unlock();
   mode = 'hand';
   handState = 'loading';
   setPhase('loading');
@@ -135,11 +164,19 @@ async function toss(byHand = false) {
   poster = undefined;
   copyLink.textContent = '复制链接';
   const faces = readFaces();
-  const selected = results[Number(faces[0]) + Number(faces[1])];
+  const resultIndex = Number(faces[0]) + Number(faces[1]);
+  const selected = results[resultIndex];
   if (asked !== streakQuestion) streak = 0;
   streakQuestion = asked;
   streak = selected.title === '圣筊' ? streak + 1 : 0;
-  await table.throw(faces);
+  sound.begin();
+  await table.throw(faces, (strength, cup) => {
+    sound.impact(strength, cup);
+    if (haptics && strength > .27 && !document.hidden) {
+      navigator.vibrate(Math.round(8 + 15 * strength));
+    }
+  });
+  sound.result(resultIndex);
 
   const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long' }).format(new Date());
   result = { ...selected, question: asked, date, faces, streak };
@@ -218,7 +255,10 @@ document.querySelectorAll('[data-question]').forEach(button => {
 $('#help').addEventListener('click', () => $('#guide').showModal());
 clickMode.addEventListener('click', () => useClick());
 handMode.addEventListener('click', useCamera);
-cast.addEventListener('click', () => toss());
+cast.addEventListener('click', () => {
+  sound.unlock();
+  toss();
+});
 $('#download').addEventListener('click', savePoster);
 $('#share').addEventListener('click', sharePoster);
 copyLink.addEventListener('click', async () => {
