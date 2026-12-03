@@ -23,13 +23,13 @@ button:disabled { cursor: default; }
 .masthead { border-bottom: 1px solid var(--line); }
 .header-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: inline-flex; gap: 11px; align-items: center; color: var(--ink); font: 700 17px var(--serif); letter-spacing: .12em; text-decoration: none; }
-.seal, .result-mark {
+.seal {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;
   color: #fff4db; background: var(--red); box-shadow: inset 0 0 0 3px var(--red), inset 0 0 0 4px #df8f66;
   font: 700 22px var(--serif); letter-spacing: 0;
 }
 .link-button { min-height: 42px; padding: 0 15px; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 7px; font-size: .875rem; }
-.link-button:hover, .outline:hover, .topics button:hover { background: #f4e6d5; }
+.link-button:hover, .topics button:hover { background: #f4e6d5; }
 .intro { text-align: center; padding: 38px 0 32px; }
 .eyebrow { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--red); font-size: .875rem; font-weight: 670; letter-spacing: .23em; }
 .eyebrow i { width: 20px; height: 1px; background: #c89071; }
@@ -59,7 +59,7 @@ h1 span { color: var(--red); }
 #camera { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); opacity: .46; }
 .stage[data-praying="true"] .orbit { animation: glow .8s ease-in-out infinite alternate; }
 @keyframes glow { to { box-shadow: 0 0 0 9px #f2ad6140, 0 0 42px #eaa5558c, inset 0 0 22px #eaa55571; } }
-.controls, .result { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 22px #5e2f1610; }
+.controls { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 22px #5e2f1610; }
 .controls { padding: 25px 26px; display: flex; flex-direction: column; justify-content: center; }
 .section-title { display: block; font: 750 1.32rem var(--serif); }
 .topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 13px 0 10px; }
@@ -83,21 +83,34 @@ h1 span { color: var(--red); }
 .feedback button[aria-pressed="true"] { background: #f5e5d3; border-color: #dbab90; color: var(--dark-red); }
 .feedback button[aria-pressed="true"]::before { content: "✓"; margin-right: .35em; }
 .privacy { margin: 8px 0 0; }
-.primary, .outline { min-height: 46px; padding: 8px 17px; border-radius: 8px; border: 1px solid var(--red); font-weight: 690; }
+.primary { min-height: 46px; padding: 8px 17px; border-radius: 8px; border: 1px solid var(--red); font-weight: 690; }
 .primary { color: #fff4df; background: var(--red); }
 .primary:hover:not(:disabled) { background: var(--dark-red); }
 .primary:disabled { opacity: .69; }
 #cast { width: 100%; min-height: 51px; font-size: 1.04rem; letter-spacing: .08em; }
 #cast span[aria-hidden] { color: #f0bd8e; margin-right: 3px; font-size: .8em; }
-.outline { color: var(--red); background: transparent; }
-.result { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding: 19px 23px; }
-.result-mark { flex: 0 0 51px; height: 51px; font-size: 28px; }
-.result-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.result h2 { margin: 0 0 3px; font: 800 1.85rem var(--serif); color: var(--red); }
-.result p { margin: 5px 0; color: var(--muted); line-height: 1.5; }
-.result .result-question, .result .streak { font-size: .875rem; }
-.result .streak { color: var(--red); }
-.result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.controls[data-view="result"], .controls[data-view="throwing"] { justify-content: flex-start; }
+.control-footer { margin-top: auto; }
+.controls[data-view="setup"] .control-footer { margin-top: 0; }
+.pending { margin: auto 0; padding: 30px 0; text-align: center; color: var(--muted); font: 650 1.3rem var(--serif); }
+.result { --result-accent: var(--red); min-width: 0; padding-bottom: 18px; overflow-wrap: anywhere; }
+.result[data-outcome="0"] { --result-accent: #754639; }
+.result[data-outcome="2"] { --result-accent: #946323; }
+.result-question { margin: 0 0 13px; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.result-heading { border-left: 3px solid var(--result-accent); padding: 0 0 0 13px; }
+.result h2 { margin: 0; color: var(--result-accent); font: 800 clamp(2.15rem, 4vw, 3.15rem)/1.08 var(--serif); }
+#result-summary { margin: 7px 0 0; color: var(--ink); font-weight: 680; }
+.result-faces { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 15px 0 12px; padding: 0; }
+.result-faces li { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .875rem; }
+.face { display: inline-block; width: 21px; height: 11px; flex: none; }
+.face[data-flat="true"] { background: #bf512f; border-radius: 2px 2px 14px 14px; height: 8px; }
+.face[data-flat="false"] { background: linear-gradient(145deg, #cd6342, #822117); border-radius: 14px 14px 2px 2px; }
+.result-reading { margin: 0; padding-top: 11px; border-top: 1px solid var(--line); line-height: 1.7; color: var(--ink); }
+.streak { margin: 9px 0 0; font-size: .875rem; color: var(--red); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 4px; }
+.result-actions button { border: 0; padding: 3px 0; min-height: 34px; background: transparent; font-size: .875rem; color: var(--red); }
+.result-actions button:hover { text-decoration: underline; }
+.controls[data-view="result"] .feedback { border-top: 1px solid var(--line); padding-top: 9px; margin-top: 2px; }
 footer { padding: 25px 0; text-align: center; color: var(--muted); font-size: .875rem; letter-spacing: .08em; }
 dialog { max-width: min(460px, calc(100% - 30px)); border: 1px solid var(--line); border-radius: 15px; padding: 0; color: var(--ink); background: var(--card); }
 dialog::backdrop { background: #250e0bbc; }
@@ -127,8 +140,5 @@ dialog::backdrop { background: #250e0bbc; }
   .orbit-inner { width: 45%; }
   .controls { padding: 17px; }
   .mode-area { margin-top: 16px; padding-top: 14px; }
-  .result { flex-wrap: wrap; padding: 15px; }
-  .result-actions { width: 100%; }
-  .result-actions button { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .stage[data-praying="true"] .orbit { animation: none; box-shadow: 0 0 25px #eaa55581; } }

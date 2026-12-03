@@ -34,25 +34,51 @@
         <div class="stage-bottom"><span class="stage-flourish" aria-hidden="true">✦</span><p id="stage-caption">一念之间，两杯落定</p><span class="stage-flourish" aria-hidden="true">✦</span></div>
       </section>
 
-      <section class="controls" aria-label="祈愿与投掷">
-        <div class="control-top">
-          <label class="section-title" for="question">你想问什么？</label>
-          <div class="topics" aria-label="问题灵感">
-            <button type="button" data-question="这段时间适合开启新的工作计划吗？">事业</button>
-            <button type="button" data-question="我适合主动说出自己的心意吗？">感情</button>
-            <button type="button" data-question="最近适合推进我的存钱计划吗？">财运</button>
+      <section class="controls" id="controls" aria-label="祈愿与投掷" data-view="setup">
+        <div id="setup">
+          <div class="control-top">
+            <label class="section-title" for="question">你想问什么？</label>
+            <div class="topics" aria-label="问题灵感">
+              <button type="button" data-question="这段时间适合开启新的工作计划吗？">事业</button>
+              <button type="button" data-question="我适合主动说出自己的心意吗？">感情</button>
+              <button type="button" data-question="最近适合推进我的存钱计划吗？">财运</button>
+            </div>
+            <input id="question" maxlength="48" autocomplete="off" placeholder="输入你的问题，也可以默念">
           </div>
-          <input id="question" maxlength="48" autocomplete="off" placeholder="输入你的问题，也可以默念">
+
+          <div class="mode-area">
+            <div class="section-title mode-title">选择投掷方式</div>
+            <div class="modes" role="group" aria-label="投掷方式">
+              <button type="button" id="click-mode" aria-pressed="true">点击投掷</button>
+              <button type="button" id="hand-mode" aria-pressed="false">隔空手势</button>
+            </div>
+          </div>
         </div>
 
-        <div class="mode-area">
-          <div class="section-title mode-title">选择投掷方式</div>
-          <div class="modes" role="group" aria-label="投掷方式">
-            <button type="button" id="click-mode" aria-pressed="true">点击投掷</button>
-            <button type="button" id="hand-mode" aria-pressed="false">隔空手势</button>
+        <p id="pending" class="pending" hidden>等待筊杯落定</p>
+        <section id="result" class="result" aria-labelledby="result-title" hidden>
+          <p class="result-question" id="result-question" hidden></p>
+          <div class="result-heading">
+            <h2 id="result-title" tabindex="-1"></h2>
+            <p id="result-summary"></p>
           </div>
+          <ul class="result-faces" id="result-faces" aria-label="筊杯朝向">
+            <li><i class="face" aria-hidden="true"></i><span></span></li>
+            <li><i class="face" aria-hidden="true"></i><span></span></li>
+          </ul>
+          <p class="result-reading" id="result-description"></p>
+          <p class="streak" id="streak" hidden></p>
+        </section>
+
+        <div class="control-footer">
           <p class="mode-hint" id="hint" aria-live="polite">想好问题，轻点下方按钮。</p>
           <button class="primary" type="button" id="cast"><span aria-hidden="true">✦</span> <span id="cast-label">掷一筊</span></button>
+          <div class="result-actions" id="result-actions" aria-label="结果操作" role="group" hidden>
+            <button type="button" id="edit-question">改问题或方式</button>
+            <button type="button" id="share">分享结果</button>
+            <button type="button" id="download">保存海报</button>
+            <button type="button" id="copy-link">复制链接</button>
+          </div>
           <div class="feedback" role="group" aria-label="声音与触感">
             <button type="button" id="music" aria-pressed="false" hidden>古韵配乐</button>
             <button type="button" id="effects" aria-pressed="true" hidden>音效</button>
@@ -63,20 +89,6 @@
       </section>
     </div>
 
-    <section id="result" class="result" aria-labelledby="result-title" hidden>
-      <div class="result-mark" aria-hidden="true">筊</div>
-      <div class="result-copy">
-        <p class="result-question" id="result-question" hidden></p>
-        <h2 id="result-title" tabindex="-1"></h2>
-        <p id="result-description"></p>
-        <p class="streak" id="streak" hidden></p>
-      </div>
-      <div class="result-actions">
-        <button type="button" class="primary" id="share">分享结果</button>
-        <button type="button" class="outline" id="download">保存海报</button>
-        <button type="button" class="outline" id="copy-link">复制链接</button>
-      </div>
-    </section>
     <p id="announcement" class="sr-only" role="status"></p>
     <footer>民俗文化互动 · 结果仅供娱乐</footer>
   </main>

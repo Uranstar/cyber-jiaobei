@@ -16,6 +16,19 @@ const video = $('#camera');
 const clickMode = $('#click-mode');
 const handMode = $('#hand-mode');
 const panel = $('#result');
+const controls = $('#controls');
+const setup = $('#setup');
+const pending = $('#pending');
+const actions = $('#result-actions');
+const faceLabels = [...$('#result-faces').children];
+
+function showView(view) {
+  controls.dataset.view = view;
+  setup.hidden = view !== 'setup';
+  pending.hidden = view !== 'throwing';
+  panel.hidden = actions.hidden = view !== 'result';
+  hint.hidden = view === 'throwing' || (view === 'result' && mode === 'click');
+}
 const announcement = $('#announcement');
 const copyLink = $('#copy-link');
 const publicLink = new URL('./', location.href).href;
@@ -50,9 +63,24 @@ bindToggle(hapticsButton, haptics, enabled => {
 
 
 const results = [
-  { title: '阴筊', description: '两面皆弧 · 民俗里常解作未获允准。' },
-  { title: '圣筊', description: '一平一弧 · 民俗里常解作同意。' },
-  { title: '笑筊', description: '两面皆平 · 民俗里常解作问意未明。' }
+  {
+    title: '阴筊',
+    summary: '暂缓 · 先观察',
+    description: '两面皆弧 · 民俗里常解作未获允准。',
+    reading: '在掷筊民俗里，这一筊常解作未获允准。可以先缓一缓，看看是否还有条件或时机需要确认。'
+  },
+  {
+    title: '圣筊',
+    summary: '允准 · 可再确认',
+    description: '一平一弧 · 民俗里常解作同意。',
+    reading: '在掷筊民俗里，这一筊常解作同意。若想再确认，可以围绕同一个问题，再掷一筊。'
+  },
+  {
+    title: '笑筊',
+    summary: '问意未明 · 换个问法',
+    description: '两面皆平 · 民俗里常解作问意未明。',
+    reading: '在掷筊民俗里，这一筊常解作问题还不够明确。可以把问题缩小到一件事，改成能用「是」或「否」回答的问法。'
+  }
 ];
 
 let stopCamera;
@@ -100,6 +128,7 @@ function useClick(message = '想好问题，轻点下方按钮。') {
   $('#privacy').hidden = true;
   hint.textContent = message;
   if (busy) return;
+  hint.hidden = false;
   setStatus(result ? '已落定' : '待掷', result ? result.title : '一念之间，两杯落定');
   castLabel.textContent = result ? '再掷一筊' : '掷一筊';
 }
@@ -160,7 +189,7 @@ async function toss(byHand = false) {
   setPhase('throwing');
   setStatus('投掷中', '筊杯翻转中');
   gesture.reset();
-  panel.hidden = true;
+  showView('throwing');
   poster = undefined;
   copyLink.textContent = '复制链接';
   const faces = readFaces();
@@ -181,14 +210,20 @@ async function toss(byHand = false) {
   const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long' }).format(new Date());
   result = { ...selected, question: asked, date, faces, streak };
   $('#result-title').textContent = result.title;
-  $('#result-description').textContent = result.description;
+  panel.dataset.outcome = String(resultIndex);
+  $('#result-summary').textContent = result.summary;
+  $('#result-description').textContent = result.reading;
+  faces.forEach((flat, i) => {
+    faceLabels[i].firstElementChild.dataset.flat = String(flat);
+    faceLabels[i].lastElementChild.textContent = (i ? '右杯 ' : '左杯 ') + (flat ? '平面朝上' : '弧面朝上');
+  });
   $('#result-question').hidden = !asked;
   $('#result-question').textContent = asked;
   $('#streak').hidden = streak === 0;
   $('#streak').textContent = streak >= 3
     ? '达成三连圣筊' + (streak > 3 ? ' · 连续 ' + streak + ' 次' : '！')
     : '连续圣筊 ' + streak + ' / 3';
-  panel.hidden = false;
+  showView('result');
   announcement.textContent = '掷筊结果：' + result.title + '。' + result.description;
   busy = false;
   cast.disabled = false;
@@ -202,7 +237,9 @@ async function toss(byHand = false) {
   }).catch(console.warn);
   if (!byHand) {
     $('#result-title').focus({ preventScroll: true });
-    panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
+  if (!byHand || matchMedia('(max-width: 620px)').matches) {
+    controls.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
 }
 
@@ -258,6 +295,11 @@ handMode.addEventListener('click', useCamera);
 cast.addEventListener('click', () => {
   sound.unlock();
   toss();
+});
+$('#edit-question').addEventListener('click', () => {
+  showView('setup');
+  if (mode === 'click') hint.textContent = '想好问题，轻点下方按钮。';
+  question.focus({ preventScroll: true });
 });
 $('#download').addEventListener('click', savePoster);
 $('#share').addEventListener('click', sharePoster);
